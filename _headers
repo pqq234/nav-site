@@ -15,8 +15,16 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+# 管理后台：不让搜索引擎收录
+/admin*
+  X-Robots-Tag: noindex, nofollow
+
 # 配置、脚本、样式：不设长缓存，每次都带 ETag 回源校验——
 # 文件没变时返回 304（几乎不耗流量），文件变了立刻返回新版，
 # 所以改完 config.js 重新部署就马上生效，不用再手动加 ?v= 版本号。
 /assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 静态资源里的 config.js 只是后台没保存过时的默认值，同样不缓存
+/assets/config.js
   Cache-Control: public, max-age=0, must-revalidate

@@ -7,9 +7,17 @@
 ```
 nav-site/
 ├─ index.html            页面骨架（一般不用改）
+├─ admin.html            站内管理后台页面（/admin）
+├─ functions/            ★ Cloudflare Pages Functions：管理接口
+│  ├─ api/config.js      GET 读配置 / PUT 保存 / DELETE 恢复默认（存 KV）
+│  ├─ api/login.js       登录（校验 ADMIN_PASSWORD，失败限速）
+│  ├─ api/logout.js      退出登录
+│  ├─ api/session.js     登录状态与配置检查
+│  └─ _lib/auth.js       签名会话、Cookie、密码比对、配置校验
 ├─ assets/
-│  ├─ config.js          ★ 全站数据都在这里：站名、头像、公告、社交、分类、链接
-│  ├─ main.js            渲染与交互逻辑
+│  ├─ config.js          ★ 默认配置：站名、头像、公告、社交、分类、链接（后台没保存过时用它）
+│  ├─ main.js            首页渲染与交互（优先读 /api/config）
+│  ├─ admin.js / admin.css  管理后台的脚本与样式
 │  ├─ style.css          样式（含深/浅色主题与响应式）
 │  ├─ avatar.svg         默认头像
 │  └─ favicon.svg        站点图标
@@ -25,14 +33,35 @@ nav-site/
 
 ## 本地预览
 
-需要 Node.js 18+，无需安装依赖：
+需要 Node.js 18+，无需安装依赖。本地预览管理后台时要同时挂上 KV 并准备本地密码文件：
 
 ```powershell
 cd nav-site
-npx wrangler@latest pages dev . --port=8788
+Copy-Item .dev.vars.example .dev.vars   # 首次：改里面的 ADMIN_PASSWORD
+npx wrangler@latest pages dev . --port=8788 --kv=NAV_KV
 ```
 
-打开 <http://localhost:8788>。也可以直接双击 `index.html`，但本地文件模式下 `_headers` / `_redirects` 不生效，交互与线上一致。
+打开 <http://localhost:8788>，后台在 <http://localhost:8788/admin>（密码就是 `.dev.vars` 里的 `ADMIN_PASSWORD`）。也可以直接双击 `index.html` 看首页，但本地文件模式下不支持后台。
+
+## 站内管理后台（/admin）
+
+登录后可以在网页里直接改站点信息、公告、社交按钮、分类与链接、增删改排序，点「保存并发布」立即对访客生效；改的内容保存在 Cloudflare KV，不用再动 `assets/config.js`、不用重新部署。
+
+- 首页读取顺序：`GET /api/config`（KV 里后台保存的版本）→ 没有就用 `assets/config.js` 的默认值；
+- 「备份 / 导入」页可以复制或下载当前配置 JSON、粘贴导入、或一键恢复为 `config.js` 默认配置；
+- 登录状态用 HMAC 签名的 HttpOnly Cookie（`SameSite=Strict`，有效期 7 天）；同一 IP 连续输错 8 次密码锁定 10 分钟。
+
+### 首次启用要做的一次性配置（在 Cloudflare 控制台）
+
+1. **建 KV 命名空间**：Cloudflare 控制台 → Storage & Databases → **KV** → Create a namespace，名字随意（如 `nav-kv`）。
+2. **绑定到 Pages 项目**：你的 Pages 项目 → Settings → **Bindings** → Add → **KV namespace**，Variable name 填 **`NAV_KV`**，选刚建的空间。
+3. **设置管理员密码**：Settings → **Variables and Secrets** → Add → 名字 **`ADMIN_PASSWORD`**，类型选 **Secret**（建议 12 位以上，别用生日/123456）。
+4. 可选：再加一个 **`SESSION_SECRET`**（任意随机长字符串，类型 Secret）。不配也行，会自动用 `ADMIN_PASSWORD` 派生签名密钥；但配了之后改密码不会让已登录的会话立刻失效。
+5. 保存后 **重新部署** 一次（`.\publish.ps1` 或控制台 Retry deployment）让绑定生效，然后打开 `https://<你的域名>/admin` 登录。
+
+> 只用 `.\deploy.ps1` 直传也能用：Functions 在 `functions/` 目录里，会随目录一起上传，KV 与变量同样在控制台配。
+>
+> 安全说明：这是「单管理员 + 密码」的轻量方案，适合个人站点。后台接口全部做了登录校验、同源检查和字段白名单（链接地址只允许 http(s) 与 mailto，`javascript:` 之类会被拒绝），但请务必设置足够强的 `ADMIN_PASSWORD`；如果以后想用账号体系或 GitHub 登录，再换成 Cloudflare Access 即可。
 
 ## 改成你自己的内容
 
