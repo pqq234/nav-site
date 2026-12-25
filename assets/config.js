@@ -84,7 +84,9 @@ window.NAV_CONFIG = {
         { name: "HGhubX",          url: "https://github.com/zxsos/HGhubX",                                                desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
         { name: "AvPlay",          url: "https://www.javrocket.top/",                                                    desc: "观影 APP 下载",       icon: "link",     badge: "NEW" },
         { name: "fqapp1",          url: "https://github.com/duongden/fqapp1",                                            desc: "小说/短剧/漫剧/听书/漫画聚合客户端", icon: "github", badge: "NEW" },
-        { name: "MyDouyin",        url: "https://github.com/margbug01/MyDouyin",                                         desc: "开源抖音桌面客户端 · 红果短剧电脑版", icon: "github", badge: "NEW" }
+        { name: "MyDouyin",        url: "https://github.com/margbug01/MyDouyin",                                         desc: "开源抖音桌面客户端 · 红果短剧电脑版", icon: "github", badge: "NEW" },
+        { name: "WebHomeTV",      url: "https://github.com/webhtv/webhtv",                                             desc: "基于 FongMi 二次开发，支持 WebHome 自定义首页", icon: "github", badge: "NEW" },
+        { name: "WebHomeTV · 改版", url: "https://github.com/Silent1566/webhtv",                                         desc: "基于鱼佬 WebHomeTV 二次开发，支持 TMDB 海报", icon: "github", badge: "NEW" }
       ]
     },
     {
