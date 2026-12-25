@@ -33,9 +33,9 @@ window.NAV_CONFIG = {
   /* icon 可以填图标名（tg / github / mail / rss / globe / link / video / music /
      cloud / book / star / search / download / chat / image），也可以直接填一个 emoji */
   socials: [
-    { name: "TG 频道", url: "https://t.me/your_channel", icon: "tg" },
-    { name: "TG 群聊", url: "https://t.me/your_group",   icon: "tg" },
-    { name: "GitHub",  url: "https://github.com/yourname", icon: "github" },
+    { name: "TG 频道", url: "https://t.me/+0mcof7fOiFMwY2Q1", icon: "tg" },
+    { name: "TG 群聊", url: "https://t.me/+_4Ti7KzldqljODM1", icon: "tg" },
+    { name: "GitHub",  url: "https://github.com/pqq234", icon: "github" },
     { name: "我的博客", url: "https://moji-notes-ew3.pages.dev/", icon: "globe" }
   ],
 
@@ -105,7 +105,7 @@ window.NAV_CONFIG = {
         { name: "联系邮箱",      url: "mailto:hello@example.com",                desc: "有事写信",             icon: "mail" },
         { name: "GitHub 主页",   url: "https://github.com/yourname",             desc: "我的开源项目",         icon: "github" },
         { name: "黄果短剧",      url: "https://huangguo-9jt.pages.dev/",        desc: "AI 短剧在线看",        icon: "link", badge: "NEW" },
-        { name: "野蛇 TV",       url: "https://yeshetv.pages.dev/",             desc: "AI 短剧在线看",        icon: "link", badge: "NEW" },
+        { name: "夜社短剧",      url: "https://yeshetv.pages.dev/",             desc: "AI 短剧在线看",        icon: "link", badge: "NEW" },
         { name: "黄色仓库",      url: "https://hsck-yos.pages.dev/",            desc: "影视资源站",           icon: "link", badge: "NEW" },
         { name: "每日大赛",      url: "https://mrds-ba9.pages.dev/",            desc: "影视资源站",           icon: "link", badge: "NEW" }
       ]
