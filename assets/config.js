@@ -74,12 +74,16 @@ window.NAV_CONFIG = {
       icon: "🎬",
       open: true,
       links: [
-        { name: "哔哩哔哩",      url: "https://www.bilibili.com/",      desc: "弹幕视频社区",         icon: "video" },
-        { name: "豆瓣电影",      url: "https://movie.douban.com/",      desc: "评分与影评",           icon: "🎞️" },
-        { name: "央视网",        url: "https://www.cctv.com/",          desc: "新闻与直播",           icon: "📺" },
-        { name: "虎牙直播",      url: "https://www.huya.com/",          desc: "游戏直播",             icon: "🎮" },
-        { name: "斗鱼直播",      url: "https://www.douyu.com/",         desc: "游戏直播",             icon: "🐟" },
-        { name: "网易云音乐",    url: "https://music.163.com/",         desc: "在线音乐播放器",       icon: "music" }
+        { name: "1",               url: "https://developer.mozilla.org/zh-CN/",                                          desc: "", icon: "" },
+        { name: "FongMi 下载中心",  url: "https://githubxz.pages.dev/",                                                    desc: "FongMi 系列版本下载", icon: "download", badge: "NEW" },
+        { name: "Koreplay",        url: "https://ingriddaleusag-dotcom.github.io/Koreplay-site/#download",               desc: "Koreplay 下载",       icon: "download", badge: "NEW" },
+        { name: "MisaTV",          url: "https://github.com/yagami-hue/MisaTV",                                          desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
+        { name: "YUMILO-WINDOWS",  url: "https://github.com/LLL198/YUMILO-WINDOWS",                                      desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
+        { name: "LaiCuiBa",        url: "https://github.com/zhujinrun/LaiCuiBa",                                          desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
+        { name: "HGhubX",          url: "https://github.com/zxsos/HGhubX",                                                desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
+        { name: "AvPlay",          url: "https://www.javrocket.top/",                                                    desc: "观影 APP 下载",       icon: "link",     badge: "NEW" },
+        { name: "fqapp1",          url: "https://github.com/duongden/fqapp1",                                            desc: "小说/短剧/漫剧/听书/漫画聚合客户端", icon: "github", badge: "NEW" },
+        { name: "MyDouyin",        url: "https://github.com/margbug01/MyDouyin",                                         desc: "开源抖音桌面客户端 · 红果短剧电脑版", icon: "github", badge: "NEW" }
       ]
     },
     {
