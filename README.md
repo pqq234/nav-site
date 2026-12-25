@@ -17,7 +17,10 @@ nav-site/
 ├─ _redirects            任意路径回退首页
 ├─ robots.txt
 ├─ package.json          npm run dev / npm run deploy
-└─ deploy.ps1            一键发布脚本
+├─ deploy.ps1            一键发布脚本（直传，方式一）
+├─ publish.ps1           提交并推送到 Git 仓库（自动部署，方式二）
+├─ .gitignore / .gitattributes
+└─ .git/                 已初始化好的 Git 仓库（分支 main，首次提交已做好）
 ```
 
 ## 本地预览
@@ -69,15 +72,37 @@ cd nav-site
 
 首次会打开浏览器登录 Cloudflare；默认项目名 `nav-site`，想换名字：`.\deploy.ps1 -Project my-nav`。成功后终端会输出 `https://<项目名>.pages.dev`。
 
-### 方式二：先建 Git 仓库（每次 push 自动部署）
+### 方式二：Git 仓库自动部署（本目录已初始化好，每次 push 自动发布）
 
-1. 把 `nav-site` 目录推到 GitHub / GitLab；
-2. Cloudflare 控制台 → Workers & Pages → Create → Pages → 连接 Git 仓库；
-3. 构建命令留空，输出目录填 `/`（或 `.`）；
-4. Save and Deploy。之后每次 `git push` 自动发布。
+本目录已经是一个 Git 仓库（分支 `main`，首次提交已做好）。剩下两步：把它推到远端、在 Cloudflare 里连上它。
+
+**第 1 步：推送仓库**
+
+先在 GitHub 或 GitLab 新建一个**空仓库**（不要勾选添加 README / .gitignore / License），拿到仓库地址后在本目录执行：
+
+```powershell
+cd nav-site
+# GitLab（国内网络更稳，推荐）
+.\publish.ps1 -Repo https://gitlab.com/<你的用户名>/nav-site.git
+# 或者 GitHub
+.\publish.ps1 -Repo https://github.com/<你的用户名>/nav-site.git
+```
+
+- 脚本会自动找到 git（PATH 里没有时用本机的便携版 `%LOCALAPPDATA%\Programs\MinGit\cmd\git.exe`），有未提交改动会先自动 commit，再设好 `origin` 并推送 `main`；
+- 第一次推送会弹出该平台的账号登录 / 授权窗口；
+- 以后每次更新（改完 `assets/config.js` 等）：直接 `.\publish.ps1`，脚本会自动提交并推送。
+
+**第 2 步：Cloudflare Pages 连接仓库（只做一次）**
+
+1. 登录 Cloudflare 控制台 → 左侧 **Workers & Pages** → **Create** → 切到 **Pages** → **Connect to Git**；
+2. 选 GitHub 或 GitLab → 授权并选中刚推送的 `nav-site` 仓库 → Begin setup；
+3. 填项目名（如 `nav-site`）；**构建命令留空**（不用构建）；**构建输出目录**填 `/`；
+4. **Save and Deploy**，等一两分钟，`https://<项目名>.pages.dev` 即可访问。
+
+之后每次 `.\publish.ps1` 推上去，Cloudflare 自动构建发布，通常一两分钟内生效；`config.js` 与 HTML 都是协商缓存，访客刷新即见新版。
 
 ### 绑定自己的域名
 
 Pages 项目 → Custom domains → Set up a custom domain，输入域名并按提示加一条 CNAME 记录即可，HTTPS 证书自动签发。
 
-> 部署上线后，记得把 `assets/config.js` 里 `https://moji-blog.pages.dev/`、`https://t.me/your_channel`、`https://github.com/yourname`、`hello@example.com` 等示例地址换成你自己的；改完再执行一次 `.\deploy.ps1`。
+> 部署上线后，记得把 `assets/config.js` 里 `https://moji-blog.pages.dev/`、`https://t.me/your_channel`、`https://github.com/yourname`、`hello@example.com` 等示例地址换成你自己的；改完执行 `.\publish.ps1`（或 `.\deploy.ps1`）更新。
