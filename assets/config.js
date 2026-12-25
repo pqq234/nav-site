@@ -75,18 +75,18 @@ window.NAV_CONFIG = {
       icon: "🎬",
       open: true,
       links: [
-        { name: "1",               url: "https://developer.mozilla.org/zh-CN/",                                          desc: "", icon: "" },
-        { name: "FongMi 下载中心",  url: "https://githubxz.pages.dev/",                                                    desc: "FongMi 系列版本下载", icon: "download", badge: "NEW" },
-        { name: "Koreplay",        url: "https://ingriddaleusag-dotcom.github.io/Koreplay-site/#download",               desc: "Koreplay 下载",       icon: "download", badge: "NEW" },
-        { name: "MisaTV",          url: "https://github.com/yagami-hue/MisaTV",                                          desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
-        { name: "YUMILO-WINDOWS",  url: "https://github.com/LLL198/YUMILO-WINDOWS",                                      desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
-        { name: "LaiCuiBa",        url: "https://github.com/zhujinrun/LaiCuiBa",                                          desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
-        { name: "HGhubX",          url: "https://github.com/zxsos/HGhubX",                                                desc: "GitHub 开源项目",     icon: "github",   badge: "NEW" },
-        { name: "AvPlay",          url: "https://www.javrocket.top/",                                                    desc: "观影 APP 下载",       icon: "link",     badge: "NEW" },
-        { name: "fqapp1",          url: "https://github.com/duongden/fqapp1",                                            desc: "小说/短剧/漫剧/听书/漫画聚合客户端", icon: "github", badge: "NEW" },
-        { name: "MyDouyin",        url: "https://github.com/margbug01/MyDouyin",                                         desc: "开源抖音桌面客户端 · 红果短剧电脑版", icon: "github", badge: "NEW" },
-        { name: "WebHomeTV",      url: "https://github.com/webhtv/webhtv",                                             desc: "基于 FongMi 二次开发，支持 WebHome 自定义首页", icon: "github", badge: "NEW" },
-        { name: "WebHomeTV · 改版", url: "https://github.com/Silent1566/webhtv",                                         desc: "基于鱼佬 WebHomeTV 二次开发，支持 TMDB 海报", icon: "github", badge: "NEW" }
+        { name: "FongMi 下载中心", url: "https://githubxz.pages.dev/", desc: "FongMi 系列版本下载", icon: "download", badge: "NEW" },
+        { name: "WebHomeTV", url: "https://github.com/webhtv/webhtv", desc: "基于 FongMi 二次开发，支持 WebHome 自定义首页", icon: "github", badge: "NEW" },
+        { name: "WebHomeTV · 改版", url: "https://github.com/Silent1566/webhtv", desc: "基于鱼佬 WebHomeTV 二次开发，支持 TMDB 海报", icon: "github", badge: "NEW" },
+        { name: "Koreplay", url: "https://ingriddaleusag-dotcom.github.io/Koreplay-site/#download", desc: "Koreplay 下载", icon: "download", badge: "NEW" },
+        { name: "MisaTV", url: "https://github.com/yagami-hue/MisaTV", desc: "GitHub 开源项目", icon: "github", badge: "NEW" },
+        { name: "YUMILO-WINDOWS", url: "https://github.com/LLL198/YUMILO-WINDOWS", desc: "GitHub 开源项目", icon: "github", badge: "NEW" },
+        { name: "LaiCuiBa", url: "https://github.com/zhujinrun/LaiCuiBa", desc: "GitHub 开源项目", icon: "github", badge: "NEW" },
+        { name: "HGhubX", url: "https://github.com/zxsos/HGhubX", desc: "GitHub 开源项目", icon: "github", badge: "NEW" },
+        { name: "AvPlay", url: "https://www.javrocket.top/", desc: "观影 APP 下载", icon: "link", badge: "NEW" },
+        { name: "fqapp1", url: "https://github.com/duongden/fqapp1", desc: "小说/短剧/漫剧/听书/漫画聚合客户端", icon: "github", badge: "NEW" },
+        { name: "MyDouyin", url: "https://github.com/margbug01/MyDouyin", desc: "开源抖音桌面客户端 · 红果短剧电脑版", icon: "github", badge: "NEW" },
+        { name: "SPlayer 音乐", url: "https://music.zrfme.com/#/", desc: "在线音乐播放器", icon: "star", badge: "NEW" }
       ]
     },
     {
