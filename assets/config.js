@@ -61,10 +61,11 @@ window.NAV_CONFIG = {
       links: [
         { name: "GitHub",        url: "https://github.com/",            desc: "代码托管与开源社区", icon: "github", badge: "推荐" },
         { name: "Cloudflare",    url: "https://dash.cloudflare.com/",   desc: "域名与 Pages 控制台", icon: "cloud" },
-        { name: "Excalidraw",    url: "https://excalidraw.com/",        desc: "手绘风在线白板",       icon: "✏️" },
-        { name: "TinyPNG",       url: "https://tinypng.com/",           desc: "图片无损压缩",         icon: "image" },
-        { name: "Regex101",      url: "https://regex101.com/",          desc: "正则表达式调试",       icon: "search" },
-        { name: "菜鸟教程",      url: "https://www.runoob.com/",        desc: "编程基础教程",         icon: "book" }
+        { name: "开源软件商店",  url: "https://git.hiwiki.org/zh-CN",   desc: "GitHub 开源软件聚合", icon: "link", badge: "NEW" },
+        { name: "APK 搜索器",    url: "https://apk.pixcat.cn/",         desc: "多来源安卓应用搜索下载", icon: "link", badge: "NEW" },
+        { name: "Cloud Mail",    url: "https://stymei.cc.cd/login",     desc: "云端邮箱登录",         icon: "mail", badge: "NEW" },
+        { name: "jsnzkpg",       url: "https://jsnzkpg.com/",           desc: "个人博客站点",         icon: "globe", badge: "NEW" },
+        { name: "资源合集",      url: "https://b.oe.do/",               desc: "资源合集导航",         icon: "link", badge: "NEW" }
       ]
     },
     {
