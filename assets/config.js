@@ -65,7 +65,8 @@ window.NAV_CONFIG = {
         { name: "APK 搜索器",    url: "https://apk.pixcat.cn/",         desc: "多来源安卓应用搜索下载", icon: "link", badge: "NEW" },
         { name: "Cloud Mail",    url: "https://stymei.cc.cd/login",     desc: "云端邮箱登录",         icon: "mail", badge: "NEW" },
         { name: "jsnzkpg",       url: "https://jsnzkpg.com/",           desc: "个人博客站点",         icon: "globe", badge: "NEW" },
-        { name: "资源合集",      url: "https://b.oe.do/",               desc: "资源合集导航",         icon: "link", badge: "NEW" }
+        { name: "资源合集",      url: "https://b.oe.do/",               desc: "资源合集导航",         icon: "link", badge: "NEW" },
+        { name: "4275 云文件中转", url: "https://4275.com/",             desc: "极速云文件中转站",     icon: "cloud", badge: "NEW" }
       ]
     },
     {
