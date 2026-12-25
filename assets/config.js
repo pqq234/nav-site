@@ -105,6 +105,16 @@ window.NAV_CONFIG = {
         { name: "联系邮箱",      url: "mailto:hello@example.com",                desc: "有事写信",             icon: "mail" },
         { name: "GitHub 主页",   url: "https://github.com/yourname",             desc: "我的开源项目",         icon: "github" }
       ]
+    },
+    {
+      id: "netdisk",
+      title: "我的网盘",
+      icon: "☁️",
+      open: true,
+      links: [
+        { name: "云盘 · TG 版",  url: "https://netdisk-tg.xiaomapan.workers.dev/", desc: "Telegram 存储的私人网盘",    icon: "cloud", badge: "NEW" },
+        { name: "云盘 · KV 版",  url: "https://netdisk-kv.xiaomapan.workers.dev/", desc: "Cloudflare KV 存储的私人网盘", icon: "cloud" }
+      ]
     }
   ]
 };
