@@ -1,0 +1,22 @@
+# Cloudflare Pages 响应头配置
+# 文档：https://developers.cloudflare.com/pages/configuration/headers/
+# 注意：Pages 会把 /* 与更具体路径下同名的头「追加」在一起，
+#       所以 Cache-Control 只在下面按路径单独设置，不要在 /* 里重复写。
+# 改完记得重新部署才生效
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'self'
+
+# HTML 不缓存：改完 config.js 后要保证访客拿到最新版本
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 配置、脚本、样式：不设长缓存，每次都带 ETag 回源校验——
+# 文件没变时返回 304（几乎不耗流量），文件变了立刻返回新版，
+# 所以改完 config.js 重新部署就马上生效，不用再手动加 ?v= 版本号。
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate

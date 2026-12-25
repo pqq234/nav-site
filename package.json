@@ -1,0 +1,10 @@
+{
+  "name": "nav-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "轻舟导航 —— 纯静态个人网址导航，可部署到 Cloudflare Pages",
+  "scripts": {
+    "dev": "wrangler pages dev . --port=8788",
+    "deploy": "wrangler pages deploy ."
+  }
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轻舟导航 · 网址导航</title>
+  <meta name="description" content="轻舟导航 —— 一个干净好用的个人网址导航，收录常用工具、影音娱乐与学习资源。">
+  <meta name="theme-color" content="#070a15">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="轻舟导航">
+  <meta property="og:title" content="轻舟导航 · 网址导航">
+  <meta property="og:description" content="一个干净好用的个人网址导航，收录常用工具、影音娱乐与学习资源。">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    /* 在样式加载前确定主题，避免闪屏；默认深色，用户切换过则记住选择 */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('nav-theme'); } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="grain"></span>
+  </div>
+
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <!-- 顶部滚动公告（文案与链接在 assets/config.js → notice 里改） -->
+  <div class="notice-wrap">
+    <a class="notice glass" id="notice" hidden>
+      <span class="notice-track">
+        <span class="notice-text"></span>
+        <span class="notice-text" aria-hidden="true"></span>
+      </span>
+    </a>
+  </div>
+
+  <!-- 右上角：深浅色切换 -->
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+    </svg>
+  </button>
+
+  <main class="page" id="main">
+    <!-- 头部：头像 / 站名 / 标语（内容全部来自 config.js） -->
+    <header class="hero">
+      <div class="avatar-wrap">
+        <img class="avatar" id="site-avatar" src="assets/avatar.svg" alt="站点头像" width="116" height="116">
+      </div>
+      <h1 id="site-name">轻舟导航</h1>
+      <p class="tagline" id="site-tagline">请收藏本页域名，永不迷路</p>
+    </header>
+
+    <!-- 搜索：输入即过滤所有分类下的链接，按 / 快速聚焦 -->
+    <div class="search glass">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="搜索分类、链接或网址…" autocomplete="off" spellcheck="false" aria-label="搜索链接">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      <button class="search-clear" id="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+    </div>
+
+    <!-- 社交按钮 -->
+    <nav class="socials" id="socials" aria-label="社交链接"></nav>
+
+    <!-- 统计信息 + 全部展开 / 收起 -->
+    <div class="tools-bar">
+      <span class="info" id="result-info" aria-live="polite"></span>
+      <span class="tool-btns">
+        <button class="tool-btn" type="button" data-expand="all">全部展开</button>
+        <button class="tool-btn" type="button" data-expand="none">全部收起</button>
+      </span>
+    </div>
+
+    <!-- 分类与链接（由 main.js 根据 config.js 生成） -->
+    <div class="groups" id="groups"></div>
+
+    <p class="empty-state" id="empty-state" hidden>
+      <b>没有找到匹配的链接</b>
+      换个关键词试试，或点搜索框右侧的 × 清空。
+    </p>
+
+    <noscript>
+      <p class="empty-state">
+        <b>需要开启 JavaScript</b>
+        本站的链接由 assets/config.js 动态渲染，请允许 JavaScript 后刷新页面。
+      </p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-copy">© 2026 轻舟. All Rights Reserved.</p>
+    <p class="footer-sub" id="footer-sub">本站为纯静态页面，托管于 Cloudflare Pages</p>
+  </footer>
+
+  <!-- 底部提示条 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 返回顶部 -->
+  <button class="to-top" type="button" data-to-top aria-label="回到顶部" title="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="assets/config.js" defer></script>
+  <script src="assets/main.js" defer></script>
+</body>
+</html>
