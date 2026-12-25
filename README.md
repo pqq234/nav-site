@@ -134,4 +134,4 @@ cd nav-site
 
 Pages 项目 → Custom domains → Set up a custom domain，输入域名并按提示加一条 CNAME 记录即可，HTTPS 证书自动签发。
 
-> 部署上线后，记得把 `assets/config.js` 里 `https://moji-blog.pages.dev/`、`https://t.me/your_channel`、`https://github.com/yourname`、`hello@example.com` 等示例地址换成你自己的；改完执行 `.\publish.ps1`（或 `.\deploy.ps1`）更新。
+> 部署上线后，记得把 `assets/config.js` 里 `https://moji-notes-ew3.pages.dev/`、`https://t.me/your_channel`、`https://github.com/yourname`、`hello@example.com` 等示例地址换成你自己的；改完执行 `.\publish.ps1`（或 `.\deploy.ps1`）更新。

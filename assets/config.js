@@ -36,7 +36,7 @@ window.NAV_CONFIG = {
     { name: "TG 频道", url: "https://t.me/your_channel", icon: "tg" },
     { name: "TG 群聊", url: "https://t.me/your_group",   icon: "tg" },
     { name: "GitHub",  url: "https://github.com/yourname", icon: "github" },
-    { name: "我的博客", url: "https://moji-blog.pages.dev/", icon: "globe" }
+    { name: "我的博客", url: "https://moji-notes-ew3.pages.dev/", icon: "globe" }
   ],
 
   /* ---------- 4. 分类与链接 ---------- */
@@ -100,8 +100,8 @@ window.NAV_CONFIG = {
       icon: "🔗",
       open: false,
       links: [
-        { name: "个人博客",      url: "https://moji-blog.pages.dev/",            desc: "写下来，才算真正想过", icon: "link" },
-        { name: "RSS 订阅",      url: "https://moji-blog.pages.dev/feed.xml",    desc: "用阅读器订阅更新",     icon: "rss" },
+        { name: "墨记",           url: "https://moji-notes-ew3.pages.dev/",            desc: "写下来，才算真正想过", icon: "link", badge: "NEW" },
+        { name: "墨记 · RSS 订阅", url: "https://moji-notes-ew3.pages.dev/feed.xml",   desc: "用阅读器订阅更新",     icon: "rss" },
         { name: "联系邮箱",      url: "mailto:hello@example.com",                desc: "有事写信",             icon: "mail" },
         { name: "GitHub 主页",   url: "https://github.com/yourname",             desc: "我的开源项目",         icon: "github" }
       ]
