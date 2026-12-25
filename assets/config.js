@@ -99,16 +99,9 @@ window.NAV_CONFIG = {
       title: "我的站点",
       icon: "🔗",
       open: false,
-      links: [
-        { name: "墨记",           url: "https://moji-notes-ew3.pages.dev/",            desc: "写下来，才算真正想过", icon: "link", badge: "NEW" },
-        { name: "墨记 · RSS 订阅", url: "https://moji-notes-ew3.pages.dev/feed.xml",   desc: "用阅读器订阅更新",     icon: "rss" },
-        { name: "联系邮箱",      url: "mailto:hello@example.com",                desc: "有事写信",             icon: "mail" },
-        { name: "GitHub 主页",   url: "https://github.com/yourname",             desc: "我的开源项目",         icon: "github" },
-        { name: "黄果短剧",      url: "https://huangguo-9jt.pages.dev/",        desc: "AI 短剧在线看",        icon: "link", badge: "NEW" },
-        { name: "夜社短剧",      url: "https://yeshetv.pages.dev/",             desc: "AI 短剧在线看",        icon: "link", badge: "NEW" },
-        { name: "黄色仓库",      url: "https://hsck-yos.pages.dev/",            desc: "影视资源站",           icon: "link", badge: "NEW" },
-        { name: "每日大赛",      url: "https://mrds-ba9.pages.dev/",            desc: "影视资源站",           icon: "link", badge: "NEW" }
-      ]
+      locked: true, /* 🔒 已加密：链接以密文保存，前台输密码后用 PBKDF2-SHA256 + AES-256-GCM 解密 */
+      cipher: { v: 1, kdf: "PBKDF2-SHA256", iter: 150000, salt: "xhRM04Rb9gmRFnclN/0qsg==", iv: "1tmCOAxb4b+YRwQn", data: "sS12wI6xCF/4BN0ocZybwGvm60yxnSVZzB+UT1K94Y66n1lEBg7k6uaS1fejO/5rFP0XSQFdgt6OqdKolPGoOH1r0wYzBjL6F3dBisdS2jnrJ1J8Ewb2n//4K5LY4mdPYqybq9Wk7MH1+phKDIY3mthhyHh4setg7YnYmwp6OFv9VZS1NCbpp7XBpHkX7E3kKwdUZca0K5S4FR90w2RVnmLjpDm/qe3HtmlSSUGAcM1bAa/a0hElXGTvct+bkNZCUggl3RBiqi3mWQnomGgnqCnykwwlZnsI6YCD03g3HcZHrYnlNxzvFZ6+b12VMNgJjAl8PbJuqwtBHoX9eulJRXrjc1ybDJgPCu1CSJJs3+lf35K6dVkIjqVqYde37v1fK82l/GJBYdcEqxOfwBkMHKhuffgMmTPBeu9B9Q8SXILflVoAetEt3S7apRvdWKmz9U2LEK/aE3yebTarUB7TJ3MiITqaOsZXHfTzCAeVRnQgm2+A4SfZZOfofl6hJHHdwZ4zL3GwN3WdXcQZMaZr0yrIRtGf8WKngUHnCvCW0iMqPR6kNCP2BK5dK6McwVA5qYNsKVP0GsFvKZ9kv+iEmEoRWGFYZD/aZG2DHrRcL3g/MvIDA++rtTLXyc9FVtiM/DP5E4c4YRwmicPeXYA=" },
+      links: []
     },
     {
       id: "netdisk",

@@ -230,7 +230,24 @@ export function normalizeConfig(input) {
       while (usedIds.has(id)) id = id + '_' + (gi + 1);
       usedIds.add(id);
 
-      const links = (Array.isArray(src.links) ? src.links : [])
+      /* 加密分类：只接受密文块（PBKDF2-SHA256 + AES-256-GCM），明文链接一律忽略 */
+      let locked = false;
+      let cipher = null;
+      if (src.locked === true && src.cipher && typeof src.cipher === 'object') {
+        const c = src.cipher;
+        const b64 = (v, max) => { const s = text(v, max); return /^[A-Za-z0-9+/]+={0,2}$/.test(s) ? s : ''; };
+        const salt = b64(c.salt, 200);
+        const iv = b64(c.iv, 200);
+        const data = b64(c.data, 300000);
+        const iter = Math.min(1000000, Math.max(10000, parseInt(c.iter, 10) || 150000));
+        if (!salt || !iv || !data) {
+          throw new Error(`分类「${text(src.title, 40) || '未命名'}」的加密数据不完整`);
+        }
+        locked = true;
+        cipher = { v: 1, kdf: 'PBKDF2-SHA256', iter, salt, iv, data };
+      }
+
+      const links = locked ? [] : (Array.isArray(src.links) ? src.links : [])
         .slice(0, 300)
         .map((l) => {
           const link = l && typeof l === 'object' ? l : {};
@@ -254,12 +271,13 @@ export function normalizeConfig(input) {
         title: text(src.title, 40) || '未命名分类',
         icon: iconField(src.icon),
         open: src.open !== false,
+        ...(locked ? { locked: true, cipher } : {}),
         links,
       };
     });
 
   if (!groups.length) throw new Error('至少需要保留一个分类');
-  if (!groups.some((g) => g.links.length)) throw new Error('至少需要保留一个有效链接');
+  if (!groups.some((g) => g.locked || g.links.length)) throw new Error('至少需要保留一个有效链接');
 
   return { site, notice, socials, groups };
 }

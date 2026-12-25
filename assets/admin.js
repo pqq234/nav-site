@@ -113,6 +113,61 @@
     return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   }
 
+  /* ---------- 分类加密（PBKDF2-SHA256 + AES-256-GCM，密文格式与前台 main.js 一致） ---------- */
+  var LOCK_ITER = 150000;
+  function bytesB64(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64Bytes(s) {
+    var bin = atob(String(s || ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function lockKey(password, salt, iter) {
+    if (!(window.crypto && window.crypto.subtle)) return Promise.reject(new Error('当前浏览器不支持加密（需 https 访问）'));
+    return window.crypto.subtle.importKey('raw', new TextEncoder().encode(String(password)), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return window.crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function encryptLinks(links, password) {
+    var salt = window.crypto.getRandomValues(new Uint8Array(16));
+    var iv = window.crypto.getRandomValues(new Uint8Array(12));
+    var data = new TextEncoder().encode(JSON.stringify({ v: 1, links: links }));
+    return lockKey(password, salt, LOCK_ITER).then(function (key) {
+      return window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, data);
+    }).then(function (buf) {
+      return { v: 1, kdf: 'PBKDF2-SHA256', iter: LOCK_ITER, salt: bytesB64(salt), iv: bytesB64(iv), data: bytesB64(new Uint8Array(buf)) };
+    });
+  }
+  function decryptLinks(cipher, password) {
+    var c = cipher || {};
+    var iter = Number(c.iter) || LOCK_ITER;
+    return lockKey(password, b64Bytes(c.salt), iter).then(function (key) {
+      return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Bytes(c.iv) }, key, b64Bytes(c.data));
+    }).then(function (buf) {
+      var obj = JSON.parse(new TextDecoder().decode(buf));
+      var links = obj && Array.isArray(obj.links) ? obj.links : [];
+      if (!links.length) throw new Error('empty');
+      return links.map(function (l) {
+        l = l && typeof l === 'object' ? l : {};
+        return { name: String(l.name || ''), url: String(l.url || ''), desc: String(l.desc || ''), icon: String(l.icon || ''), badge: String(l.badge || '') };
+      });
+    });
+  }
+  function askNewLockPassword(title) {
+    var p1 = window.prompt(title || '设置查看密码（至少 4 位）', '');
+    if (p1 === null) return null;
+    p1 = String(p1).trim();
+    if (p1.length < 4) { window.alert('密码至少 4 位'); return null; }
+    var p2 = window.prompt('再输入一次确认', '');
+    if (p2 === null) return null;
+    if (String(p2).trim() !== p1) { window.alert('两次输入不一致，请重试'); return null; }
+    return p1;
+  }
+
   /* ---------- 配置归一（前端侧，补齐缺失结构） ---------- */
   function normalizeClient(cfg) {
     var c = deepClone(cfg || {});
@@ -417,6 +472,13 @@
       head.appendChild(openLabel);
 
       var ops = el('span', 'adm-ops');
+      if (!(g.locked && g.cipher)) {
+        var lockBtn = el('button', 'adm-btn adm-btn-sm', '🔒 加密');
+        lockBtn.type = 'button';
+        lockBtn.dataset.act = 'g-lock';
+        lockBtn.title = '给这个分类设置查看密码，前台需输入密码才能看到里面的链接';
+        ops.appendChild(lockBtn);
+      }
       ops.appendChild(opBtn('g-up', '↑', '上移分类'));
       ops.appendChild(opBtn('g-down', '↓', '下移分类'));
       var delBtn = opBtn('g-del', '删除分类', '删除这个分类', 'adm-btn-sm adm-btn-danger adm-btn-icon');
@@ -427,6 +489,26 @@
 
       /* 链接列表 */
       var body = el('div', 'adm-group-links');
+      if (g.locked && g.cipher) {
+        /* 已加密分类：不展示明文链接，只给改密码 / 取消加密入口 */
+        var lockPanel = el('div', 'adm-lock');
+        lockPanel.appendChild(el('div', 'adm-lock-title', '🔒 此分类已加密'));
+        lockPanel.appendChild(el('div', 'adm-muted', '前台访客需输入查看密码才能看到这个分类里的链接。链接内容以密文保存在配置里；修改密码或取消加密都要先验证当前密码。'));
+        var lockOps = el('span', 'adm-ops');
+        var rekeyBtn = el('button', 'adm-btn adm-btn-sm', '修改密码');
+        rekeyBtn.type = 'button';
+        rekeyBtn.dataset.act = 'g-rekey';
+        var unlockBtn = el('button', 'adm-btn adm-btn-sm adm-btn-danger', '取消加密');
+        unlockBtn.type = 'button';
+        unlockBtn.dataset.act = 'g-unlock';
+        lockOps.appendChild(rekeyBtn);
+        lockOps.appendChild(unlockBtn);
+        lockPanel.appendChild(lockOps);
+        body.appendChild(lockPanel);
+        card.appendChild(body);
+        groupsList.appendChild(card);
+        return;
+      }
       if (!g.links.length) {
         body.appendChild(el('div', 'adm-empty', '这个分类还没有链接，点下方「＋ 添加链接」新增。'));
       }
@@ -504,6 +586,66 @@
     markDirty();
   });
 
+  /* ---------- 分类加密 / 改密码 / 取消加密 ---------- */
+  var LINK_URL_RE = /^(https?:\/\/[^\s]+|mailto:[^\s]+)$/i;
+
+  function handleLockGroup(g) {
+    var links = (g.links || []).filter(function (l) {
+      return l && String(l.name || '').trim() && String(l.url || '').trim() && !/^https?:\/\/$/.test(String(l.url || '').trim());
+    });
+    if (!links.length) { toast('这个分类还没有可加密的有效链接'); return; }
+    var bad = links.filter(function (l) { return !LINK_URL_RE.test(String(l.url || '').trim()); })[0];
+    if (bad) { toast('链接「' + bad.name + '」的地址无效，先改好再加密'); return; }
+    var pw = askNewLockPassword('设置「' + (g.title || '该分类') + '」的查看密码（至少 4 位）');
+    if (!pw) return;
+    var clean = links.map(function (l) {
+      return { name: String(l.name || '').trim(), url: String(l.url || '').trim(), desc: String(l.desc || '').trim(), icon: String(l.icon || '').trim(), badge: String(l.badge || '').trim() };
+    });
+    encryptLinks(clean, pw).then(function (cipher) {
+      g.locked = true;
+      g.cipher = cipher;
+      g.links = [];
+      renderGroups();
+      markDirty();
+      toast('已加密，记得点下方「保存并发布」生效');
+    }).catch(function (err) {
+      toast('加密失败：' + ((err && err.message) || err));
+    });
+  }
+
+  function handleRekeyGroup(g) {
+    var oldPw = window.prompt('先输入当前查看密码', '');
+    if (oldPw === null) return;
+    decryptLinks(g.cipher, oldPw).then(function (links) {
+      var pw = askNewLockPassword('设置新的查看密码（至少 4 位）');
+      if (!pw) return null;
+      return encryptLinks(links, pw).then(function (cipher) {
+        g.cipher = cipher;
+        renderGroups();
+        markDirty();
+        toast('查看密码已修改，记得点下方「保存并发布」生效');
+      });
+    }).catch(function () {
+      window.alert('当前密码不对');
+    });
+  }
+
+  function handleUnlockGroup(g) {
+    var pw = window.prompt('输入当前查看密码，验证后取消加密', '');
+    if (pw === null) return;
+    decryptLinks(g.cipher, pw).then(function (links) {
+      if (!window.confirm('已解密出 ' + links.length + ' 条链接，确定取消加密吗？\n取消后链接会以明文保存，点「保存并发布」后生效。')) return;
+      g.links = links;
+      delete g.locked;
+      delete g.cipher;
+      renderGroups();
+      markDirty();
+      toast('已取消加密，记得点下方「保存并发布」生效');
+    }).catch(function () {
+      window.alert('当前密码不对');
+    });
+  }
+
   groupsList.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-act]');
     if (!btn) return;
@@ -520,8 +662,17 @@
     } else if (act === 'g-down' && gi < list.length - 1) {
       list[gi + 1] = list.splice(gi, 1, list[gi + 1])[0];
     } else if (act === 'g-del') {
-      if (!window.confirm('确定删除分类「' + (g.title || '未命名分类') + '」及其下的 ' + g.links.length + ' 条链接吗？')) return;
+      if (!window.confirm('确定删除分类「' + (g.title || '未命名分类') + '」' + (g.locked ? '（加密分类）' : '及其下的 ' + g.links.length + ' 条链接') + '吗？')) return;
       list.splice(gi, 1);
+    } else if (act === 'g-lock') {
+      handleLockGroup(g);
+      return;
+    } else if (act === 'g-rekey') {
+      handleRekeyGroup(g);
+      return;
+    } else if (act === 'g-unlock') {
+      handleUnlockGroup(g);
+      return;
     } else if (act === 'l-add') {
       g.links.push({ name: '', url: '', desc: '', icon: '', badge: '' });
     } else if (act === 'l-up' && li > 0) {
@@ -630,6 +781,18 @@
       var title = String(g.title || '').trim();
       var label = title || ('第 ' + (gi + 1) + ' 个分类');
       if (!title) errs.push('第 ' + (gi + 1) + ' 个分类缺少标题');
+      if (g.locked && g.cipher && typeof g.cipher === 'object') {
+        groups.push({
+          id: g.id,
+          title: title,
+          icon: String(g.icon || '').trim(),
+          open: g.open !== false,
+          locked: true,
+          cipher: g.cipher,
+          links: [],
+        });
+        return;
+      }
       var links = [];
       (g.links || []).forEach(function (l, li) {
         var name = String(l.name || '').trim();
@@ -656,7 +819,7 @@
     cfg.groups = groups;
 
     if (!groups.length) errs.push('至少需要保留一个分类');
-    else if (!groups.some(function (g) { return g.links.length > 0; })) errs.push('至少需要保留一条有效链接');
+    else if (!groups.some(function (g) { return g.locked || g.links.length > 0; })) errs.push('至少需要保留一条有效链接');
 
     if (errs.length) {
       var err = new Error(errs[0]);

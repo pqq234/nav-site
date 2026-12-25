@@ -523,6 +523,52 @@ a.notice:hover { border-color: var(--border-2); }
   gap: 10px;
   padding: 4px 6px 8px;
 }
+.links[hidden] { display: none; }
+
+/* 加密分类：未解锁时的密码面板 */
+.group-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 6px 10px;
+  padding: 20px 16px 22px;
+  border-radius: 14px;
+  border: 1px dashed var(--border-2);
+  background: var(--item-bg);
+  text-align: center;
+}
+.group-lock-ico { font-size: 26px; line-height: 1; }
+.group-lock-text { color: var(--muted); font-size: 13.5px; }
+.group-lock-form { display: flex; gap: 8px; width: 100%; max-width: 320px; }
+.group-lock-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-2);
+  background: var(--glass-2);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+.group-lock-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.group-lock-btn {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.group-lock-btn:disabled { opacity: 0.6; cursor: default; }
+.group-lock-msg { min-height: 18px; color: var(--muted); font-size: 12.5px; }
+.group-lock-msg.is-error { color: #ff7a86; }
 
 .link-item {
   position: relative;

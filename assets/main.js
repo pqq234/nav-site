@@ -258,14 +258,23 @@
     var linkCount = 0;
 
     rawGroups.forEach(function (raw, index) {
+      var locked = !!(raw && raw.locked && raw.cipher && typeof raw.cipher === 'object');
       var g = {
         id: String(raw.id || ('g' + (index + 1))),
         title: raw.title || '未命名分类',
         icon: raw.icon || '',
         open: raw.open !== false,
-        links: (raw.links || []).filter(function (l) { return l && l.name && /^(https?:\/\/|mailto:)/i.test(String(l.url || '')); }),
+        locked: locked,
+        cipher: locked ? raw.cipher : null,
+        links: [],
         items: []
       };
+      if (locked) {
+        /* 加密分类：列表在密文里，解锁前保持空，不参与搜索 */
+        groups.push(g);
+        return;
+      }
+      g.links = (raw.links || []).filter(function (l) { return l && l.name && /^(https?:\/\/|mailto:)/i.test(String(l.url || '')); });
       if (!g.links.length) return; /* 没有有效链接的分类直接跳过 */
       groups.push(g);
     });
@@ -285,6 +294,31 @@
       head.setAttribute('aria-expanded', String(open));
       if (open) body.removeAttribute('inert');
       else body.setAttribute('inert', '');
+    }
+
+    /* ---------- 加密分类：WebCrypto 解密（PBKDF2-SHA256 + AES-256-GCM） ---------- */
+    function b64Bytes(s) {
+      var bin = window.atob(String(s || ''));
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function decryptGroup(cipher, password) {
+      if (!(window.crypto && window.crypto.subtle)) return Promise.reject(new Error('unsupported'));
+      var c = cipher || {};
+      var iter = Number(c.iter) || 150000;
+      var enc = new TextEncoder();
+      return window.crypto.subtle.importKey('raw', enc.encode(String(password || '')), 'PBKDF2', false, ['deriveKey'])
+        .then(function (base) {
+          return window.crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64Bytes(c.salt), iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        })
+        .then(function (key) { return window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Bytes(c.iv) }, key, b64Bytes(c.data)); })
+        .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); })
+        .then(function (obj) {
+          var links = (obj && Array.isArray(obj.links) ? obj.links : []).filter(function (l) { return l && l.name && /^(https?:\/\/|mailto:)/i.test(String(l.url || '')); });
+          if (!links.length) throw new Error('empty');
+          return links;
+        });
     }
 
     var query = '';
@@ -385,8 +419,13 @@
         titleWrap.appendChild(titleText);
         var count = doc.createElement('span');
         count.className = 'group-count';
-        count.textContent = String(g.links.length);
-        count.setAttribute('aria-label', g.links.length + ' 个链接');
+        if (g.locked) {
+          count.textContent = '🔒 加密';
+          count.setAttribute('aria-label', '已加密');
+        } else {
+          count.textContent = String(g.links.length);
+          count.setAttribute('aria-label', g.links.length + ' 个链接');
+        }
         titleWrap.appendChild(count);
         head.appendChild(titleWrap);
 
@@ -406,12 +445,79 @@
         var list = doc.createElement('div');
         list.className = 'links';
 
-        g.links.forEach(function (link) {
-          var built = buildLinkItem(link);
-          g.items.push(built);
-          list.appendChild(built.el);
-          linkCount++;
-        });
+        if (g.locked) {
+          sec.classList.add('is-locked');
+          list.hidden = true;
+          var lockBox = doc.createElement('div');
+          lockBox.className = 'group-lock';
+          var lockIco = doc.createElement('span');
+          lockIco.className = 'group-lock-ico';
+          lockIco.setAttribute('aria-hidden', 'true');
+          lockIco.textContent = '🔒';
+          var lockTxt = doc.createElement('span');
+          lockTxt.className = 'group-lock-text';
+          lockTxt.textContent = '此分类已加密，输入密码后查看链接';
+          var lockForm = doc.createElement('form');
+          lockForm.className = 'group-lock-form';
+          lockForm.noValidate = true;
+          var lockInput = doc.createElement('input');
+          lockInput.type = 'password';
+          lockInput.className = 'group-lock-input';
+          lockInput.placeholder = '输入查看密码';
+          lockInput.autocomplete = 'off';
+          lockInput.setAttribute('aria-label', '查看密码');
+          var lockBtn = doc.createElement('button');
+          lockBtn.type = 'submit';
+          lockBtn.className = 'group-lock-btn';
+          lockBtn.textContent = '解锁';
+          var lockMsg = doc.createElement('div');
+          lockMsg.className = 'group-lock-msg';
+          lockMsg.setAttribute('role', 'alert');
+          lockForm.appendChild(lockInput);
+          lockForm.appendChild(lockBtn);
+          lockBox.appendChild(lockIco);
+          lockBox.appendChild(lockTxt);
+          lockBox.appendChild(lockForm);
+          lockBox.appendChild(lockMsg);
+          inner.appendChild(lockBox);
+
+          lockForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var pw = lockInput.value;
+            if (!pw) { lockMsg.textContent = '请输入密码'; lockInput.focus(); return; }
+            lockBtn.disabled = true;
+            lockMsg.classList.remove('is-error');
+            lockMsg.textContent = '正在解锁…';
+            decryptGroup(g.cipher, pw).then(function (links) {
+              g.locked = false;
+              g.links = links;
+              if (lockBox.parentNode) lockBox.parentNode.removeChild(lockBox);
+              list.hidden = false;
+              links.forEach(function (link) {
+                var built = buildLinkItem(link);
+                g.items.push(built);
+                list.appendChild(built.el);
+                linkCount++;
+              });
+              count.textContent = String(links.length);
+              count.setAttribute('aria-label', links.length + ' 个链接');
+              sec.classList.remove('is-locked');
+              applySearch(searchInput ? searchInput.value : '');
+            }, function (err) {
+              lockBtn.disabled = false;
+              lockMsg.classList.add('is-error');
+              lockMsg.textContent = (err && err.message === 'unsupported') ? '当前浏览器不支持解密，请用 https 地址访问' : '密码不对，再试一次';
+              lockInput.select();
+            });
+          });
+        } else {
+          g.links.forEach(function (link) {
+            var built = buildLinkItem(link);
+            g.items.push(built);
+            list.appendChild(built.el);
+            linkCount++;
+          });
+        }
 
         inner.appendChild(list);
         body.appendChild(inner);
@@ -446,7 +552,8 @@
       if (query) {
         infoEl.textContent = '找到 ' + found + ' 个链接';
       } else {
-        infoEl.textContent = groups.length + ' 个分类 · ' + linkCount + ' 个链接' + (site.updated ? ' · 更新于 ' + site.updated : '');
+        var lockedCount = groups.filter(function (g) { return g.locked; }).length;
+        infoEl.textContent = groups.length + ' 个分类 · ' + linkCount + ' 个链接' + (lockedCount ? ' · ' + lockedCount + ' 个已加密' : '') + (site.updated ? ' · 更新于 ' + site.updated : '');
       }
     }
 

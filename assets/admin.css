@@ -385,3 +385,15 @@ textarea.adm-json {
   .adm-top-actions .adm-btn { padding: 0 10px; font-size: 12.5px; }
   .adm-btn-block { height: 42px; }
 }
+/* 加密分类面板（后台） */
+.adm-lock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--glass);
+}
+.adm-lock-title { font-size: 15px; font-weight: 700; }
+.adm-lock .adm-ops { height: auto; gap: 8px; }
