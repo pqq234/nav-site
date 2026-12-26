@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理后台 · 轻舟导航</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070a15">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/admin.css">
+  <script>
+    /* 与首页一致：样式加载前先确定深浅主题，避免闪屏 */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('nav-theme'); } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body class="adm-body">
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="grain"></span>
+  </div>
+
+  <!-- 右上角深浅色切换（与首页共用同一偏好） -->
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+    </svg>
+  </button>
+
+  <!-- 顶部栏 -->
+  <header class="adm-top">
+    <a class="adm-brand" href="./" title="返回首页">
+      <img src="assets/avatar.svg" alt="" width="30" height="30">
+      <span>轻舟导航</span>
+      <span class="adm-brand-tag">管理后台</span>
+    </a>
+    <div class="adm-top-actions">
+      <a class="adm-btn adm-btn-ghost" href="./" target="_blank" rel="noopener">查看站点 ↗</a>
+      <button class="adm-btn adm-btn-ghost" id="adm-logout" type="button" hidden>退出登录</button>
+    </div>
+  </header>
+
+  <main class="adm-main">
+    <!-- 服务端未配置完整时的提示条（登录前也显示，方便排查） -->
+    <div class="adm-banner" id="adm-setup" hidden></div>
+
+    <!-- ① 登录 -->
+    <section class="adm-card adm-login" id="login-view" hidden>
+      <h1>管理员登录</h1>
+      <p class="adm-muted">输入管理员密码后，即可在站内修改站点信息、公告、社交按钮、分类与链接，保存后立即对访客生效。</p>
+      <form id="login-form" autocomplete="off" novalidate>
+        <label class="adm-field-label" for="adm-password">管理员密码</label>
+        <input class="adm-input" id="adm-password" type="password" placeholder="请输入管理员密码" autocomplete="current-password" required>
+        <button class="adm-btn adm-btn-primary adm-btn-block" id="adm-login-btn" type="submit">登录</button>
+      </form>
+      <p class="adm-msg" id="adm-login-msg" role="alert" hidden></p>
+    </section>
+
+    <!-- ② 后台主体 -->
+    <section id="app-view" hidden>
+      <nav class="adm-tabs" role="tablist" aria-label="编辑内容">
+        <button class="adm-tab is-active" type="button" role="tab" aria-selected="true" data-tab="site">站点信息</button>
+        <button class="adm-tab" type="button" role="tab" aria-selected="false" data-tab="notice">公告</button>
+        <button class="adm-tab" type="button" role="tab" aria-selected="false" data-tab="socials">社交按钮</button>
+        <button class="adm-tab" type="button" role="tab" aria-selected="false" data-tab="groups">分类与链接</button>
+        <button class="adm-tab" type="button" role="tab" aria-selected="false" data-tab="backup">备份 / 导入</button>
+      </nav>
+
+      <!-- 站点信息 -->
+      <div class="adm-panel" data-panel="site" role="tabpanel">
+        <div class="adm-card">
+          <div class="adm-grid">
+            <label class="adm-field">
+              <span class="adm-field-label">站点名称</span>
+              <input class="adm-input" type="text" maxlength="40" data-site="name" placeholder="例如：轻舟导航">
+            </label>
+            <label class="adm-field">
+              <span class="adm-field-label">头像地址</span>
+              <input class="adm-input" type="text" maxlength="500" data-site="avatar" placeholder="assets/avatar.svg 或 https://…">
+              <span class="adm-field-help">站内相对路径（把图片放进 assets/）或 https 图片地址</span>
+            </label>
+            <label class="adm-field is-full">
+              <span class="adm-field-label">副标题（标语）</span>
+              <input class="adm-input" type="text" maxlength="80" data-site="tagline" placeholder="例如：请收藏本页域名，永不迷路">
+            </label>
+            <label class="adm-field is-full">
+              <span class="adm-field-label">站点描述（用于浏览器标题与分享摘要）</span>
+              <textarea class="adm-input" rows="2" maxlength="300" data-site="description" placeholder="一句话介绍这个导航站"></textarea>
+            </label>
+            <label class="adm-field">
+              <span class="adm-field-label">最近更新日期</span>
+              <input class="adm-input" type="text" maxlength="20" data-site="updated" placeholder="例如：2026-12-25">
+            </label>
+            <label class="adm-field">
+              <span class="adm-field-label">页脚版权名</span>
+              <input class="adm-input" type="text" maxlength="60" data-site="copyright" placeholder="显示为 © 年份 名字. All Rights Reserved.">
+            </label>
+            <label class="adm-field is-full">
+              <span class="adm-field-label">页脚第二行（留空则不显示）</span>
+              <input class="adm-input" type="text" maxlength="120" data-site="footerNote" placeholder="例如：本站为纯静态页面，托管于 Cloudflare Pages">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 公告 -->
+      <div class="adm-panel" data-panel="notice" role="tabpanel" hidden>
+        <div class="adm-card">
+          <div class="adm-grid">
+            <label class="adm-field is-full">
+              <span class="adm-field-label">公告内容</span>
+              <input class="adm-input" type="text" maxlength="200" data-notice="text" placeholder="例如：🎉 本站已全新改版，欢迎收藏并分享给朋友～">
+              <span class="adm-field-help">显示在页面顶部的滚动条里，建议控制在 60 字以内</span>
+            </label>
+            <label class="adm-field is-full">
+              <span class="adm-field-label">点击公告跳转的地址（可留空）</span>
+              <input class="adm-input" type="text" maxlength="500" data-notice="url" placeholder="https://…，留空则公告不可点击">
+            </label>
+            <label class="adm-check adm-field is-full">
+              <input type="checkbox" data-notice="enabled">
+              <span>显示公告条</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 社交按钮 -->
+      <div class="adm-panel" data-panel="socials" role="tabpanel" hidden>
+        <div class="adm-toolbar">
+          <p class="adm-hint">头像下方那排大按钮。图标可填图标名（tg / github / mail / rss / globe / link / video / music / cloud / book / star / search / download / chat / image）、emoji 或 https 图片地址。</p>
+          <button class="adm-btn adm-btn-primary" type="button" data-add-social>＋ 添加社交按钮</button>
+        </div>
+        <div class="adm-list" id="socials-list"></div>
+      </div>
+
+      <!-- 分类与链接 -->
+      <div class="adm-panel" data-panel="groups" role="tabpanel" hidden>
+        <div class="adm-toolbar">
+          <p class="adm-hint">每个分类是一张可折叠卡片。链接地址支持 <code>https://</code>、<code>http://</code> 与 <code>mailto:</code>；图标不填会用名称首字的彩色图标。名称为空或地址无效的链接不会保存。</p>
+          <button class="adm-btn adm-btn-primary" type="button" data-add-group>＋ 添加分类</button>
+        </div>
+        <div class="adm-list" id="groups-list"></div>
+      </div>
+
+      <!-- 备份 / 导入 -->
+      <div class="adm-panel" data-panel="backup" role="tabpanel" hidden>
+        <div class="adm-card">
+          <p class="adm-hint">下面是当前编辑器里的完整配置（JSON）。可以复制或下载做备份；也可以粘贴一份改好的 JSON 后点「从文本框导入」，导入后记得再点底部的「保存并发布」。</p>
+          <label class="adm-field-label" for="adm-json" style="margin-top:12px">配置 JSON</label>
+          <textarea class="adm-input adm-json" id="adm-json" rows="16" spellcheck="false" autocomplete="off"></textarea>
+          <div class="adm-backup-actions">
+            <button class="adm-btn" type="button" id="adm-copy-json">复制 JSON</button>
+            <button class="adm-btn" type="button" id="adm-download-json">下载备份 .json</button>
+            <button class="adm-btn" type="button" id="adm-import-json">从文本框导入</button>
+            <button class="adm-btn adm-btn-danger" type="button" id="adm-reset-default">恢复为 config.js 默认配置</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部保存条 -->
+  <div class="adm-savebar" id="adm-savebar" hidden>
+    <span class="adm-status" id="adm-status">加载中…</span>
+    <span class="adm-save-actions">
+      <button class="adm-btn adm-btn-ghost" id="adm-revert" type="button">撤销更改</button>
+      <button class="adm-btn adm-btn-primary" id="adm-save" type="button">保存并发布</button>
+    </span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

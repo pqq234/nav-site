@@ -1,0 +1,4 @@
+# 本地开发用：复制本文件为 .dev.vars 并改成自己的值（.dev.vars 已被 .gitignore 忽略，不会提交）
+# 配合 npm run dev（即 wrangler pages dev . --kv=NAV_KV）使用；线上部署时在 Cloudflare Pages 控制台配置同名变量
+ADMIN_PASSWORD=change-me-to-a-strong-password
+SESSION_SECRET=change-me-to-a-random-string

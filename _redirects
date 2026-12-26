@@ -1,0 +1,5 @@
+# 单页导航站不需要额外跳转规则：
+# 站点根目录没有 404.html，Cloudflare Pages 会自动把不存在的路径回退到 /index.html（SPA 模式）。
+# 之前尝试的 `/* /index.html 200` 会被 Pages 判定为无限循环（/index.html 会被规范化成 /），已移除。
+# 如需把旧地址跳到新地址，按下面的格式加一行（取消注释并替换）：
+# /old-path    /new-path    301
