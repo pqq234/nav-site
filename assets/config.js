@@ -114,7 +114,7 @@ window.NAV_CONFIG = {
       icon: "☁️",
       open: true,
       links: [
-        { name: "云盘 · TG 版",  url: "https://netdisk-tg.xiaomapan.workers.dev/", desc: "Telegram 存储的私人网盘",    icon: "cloud", badge: "NEW" },
+        { name: "云盘 · TG 版",  url: "https://netdisk-tg-pages.pages.dev/", desc: "Telegram 存储的私人网盘",    icon: "cloud", badge: "NEW" },
         { name: "云盘 · KV 版",  url: "https://netdisk-kv-pages.pages.dev/", desc: "Cloudflare KV 存储的私人网盘", icon: "cloud" }
       ]
     }
