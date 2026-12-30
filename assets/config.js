@@ -68,7 +68,8 @@ window.NAV_CONFIG = {
         { name: "资源合集",      url: "https://b.oe.do/",               desc: "资源合集导航",         icon: "link", badge: "NEW" },
         { name: "4275 云文件中转", url: "https://4275.com/",             desc: "极速云文件中转站",     icon: "cloud", badge: "NEW" },
         { name: "个人导航",      url: "https://sp.jierry.ccwu.cc/",     desc: "sp.jierry 个人导航站", icon: "link", badge: "NEW" },
-        { name: "cmliussss 博客", url: "https://blog.cmliussss.com/",    desc: "VPS / Cloudflare 折腾教程与技术博客", icon: "globe", badge: "NEW" }
+        { name: "cmliussss 博客", url: "https://blog.cmliussss.com/",    desc: "VPS / Cloudflare 折腾教程与技术博客", icon: "globe", badge: "NEW" },
+        { name: "CF Mailbox 邮箱", url: "https://mail.adcv-mail.ccwu.cc/", desc: "自建 CF Mailbox 网页邮箱", icon: "mail", badge: "NEW" }
       ]
     },
     {
