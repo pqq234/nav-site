@@ -66,7 +66,9 @@ window.NAV_CONFIG = {
         { name: "Cloud Mail",    url: "https://stymei.cc.cd/login",     desc: "云端邮箱登录",         icon: "mail", badge: "NEW" },
         { name: "jsnzkpg",       url: "https://jsnzkpg.com/",           desc: "个人博客站点",         icon: "globe", badge: "NEW" },
         { name: "资源合集",      url: "https://b.oe.do/",               desc: "资源合集导航",         icon: "link", badge: "NEW" },
-        { name: "4275 云文件中转", url: "https://4275.com/",             desc: "极速云文件中转站",     icon: "cloud", badge: "NEW" }
+        { name: "4275 云文件中转", url: "https://4275.com/",             desc: "极速云文件中转站",     icon: "cloud", badge: "NEW" },
+        { name: "个人导航",      url: "https://sp.jierry.ccwu.cc/",     desc: "sp.jierry 个人导航站", icon: "link", badge: "NEW" },
+        { name: "cmliussss 博客", url: "https://blog.cmliussss.com/",    desc: "VPS / Cloudflare 折腾教程与技术博客", icon: "globe", badge: "NEW" }
       ]
     },
     {
