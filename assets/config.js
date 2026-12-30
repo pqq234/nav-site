@@ -96,7 +96,8 @@ window.NAV_CONFIG = {
       open: false,
       links: [
         { name: "TVBox 接口备份", url: "https://lubin776.github.io/tvbox-api-backup/", desc: "海量接口搬运备份", icon: "book", badge: "NEW" },
-        { name: "源仓库", url: "https://yckceo.vip/", desc: "开源阅读书源 · TVBox 接口地址发布页", icon: "book", badge: "NEW" }
+        { name: "源仓库", url: "https://yckceo.vip/", desc: "开源阅读书源 · TVBox 接口地址发布页", icon: "book", badge: "NEW" },
+        { name: "EDT 管理后台", url: "https://edt.adcv.ccwu.cc/admin", desc: "edgetunnel 节点后台 · 配置与订阅管理", icon: "link", badge: "NEW" }
       ]
     },
     {
